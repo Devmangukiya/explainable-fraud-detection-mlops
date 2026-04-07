@@ -1,0 +1,10 @@
+# .dvc/config
+# DVC configuration for dataset versioning.
+# Using local remote for simplicity — swap for S3/GCS in production.
+
+[core]
+    remote = localremote
+    autostage = true
+
+['remote "localremote"']
+    url = /tmp/dvc-remote

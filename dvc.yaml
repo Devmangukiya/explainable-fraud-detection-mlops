@@ -1,0 +1,43 @@
+# dvc.yaml
+# Defines the DVC pipeline stages.
+# Run: dvc repro   to execute all stages
+# Run: dvc dag     to visualize the pipeline
+
+stages:
+  ingest:
+    cmd: python -c "from src.components.data_ingestion import ingest_data; ingest_data()"
+    outs:
+      - data/raw/transactions.csv
+
+  preprocess:
+    cmd: python -c "
+      from src.components.data_ingestion import ingest_data;
+      from src.components.feature_engineering import engineer_features;
+      from src.components.data_preprocessing import preprocess;
+      df = ingest_data();
+      df = engineer_features(df);
+      preprocess(df)
+      "
+    deps:
+      - data/raw/transactions.csv
+    outs:
+      - data/processed/X_train.csv
+      - data/processed/X_test.csv
+      - data/processed/y_train.csv
+      - data/processed/y_test.csv
+      - models/preprocessor.joblib
+
+  train:
+    cmd: python src/pipeline/training_pipeline.py
+    deps:
+      - data/raw/transactions.csv
+      - src/components/model_training.py
+    outs:
+      - models/fraud_detector.joblib
+      - models/threshold.joblib
+      - plots/shap_summary.png
+      - plots/shap_local.png
+      - plots/evaluation_metrics.png
+
+params:
+  - params.yaml

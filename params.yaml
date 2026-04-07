@@ -1,0 +1,17 @@
+# params.yaml
+# Tunable pipeline parameters tracked by DVC.
+# Change these and run `dvc repro` to retrain.
+
+data:
+  n_samples: 50000
+  test_size: 0.2
+  random_state: 42
+
+training:
+  use_smote: false
+  n_iter: 10          # Number of hyperparameter search iterations
+
+model:
+  n_estimators: 200
+  max_depth: 5
+  learning_rate: 0.1
